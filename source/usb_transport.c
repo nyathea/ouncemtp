@@ -350,7 +350,15 @@ static int setup_device(usb_plan_t *p, bool quiet)
     }
 
     TRY("register interface", register_interface());
-    TRY("string descriptors", usbDsAddUsbStringDescriptor(&iInterface, "MTP"));  /* Windows keys on this string */
+    /* No interface string. On Switch 2 (firmware of November 2026) usb:ds
+     * accepts AddUsbStringDescriptor but serves every string empty (host sees
+     * "02 03"; only the language table at index 0 comes through). An empty
+     * "MTP" string is worse than none: OpenMTP (kalam / go-mtpfs) rejects a
+     * device whose interface string lacks "MTP" ("has no MTP in interface
+     * string"), but with iInterface = 0 it falls back to GetDeviceInfo and
+     * accepts the "microsoft.com: 1.0" vendor extension we report. libmtp
+     * matches 057e:201d from its device table either way. */
+    iInterface = 0;
 
     mtp_descs_t d;
     fill_descs(&d, g_intf->interface_index, iInterface);

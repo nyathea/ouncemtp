@@ -632,7 +632,10 @@ static int op_get_device_info(const req_t *rq, resp_t *rs)
     dbuf_u16(&g_db, 100);                          /* standard version 1.00 */
     dbuf_u32(&g_db, 6);                            /* MTP vendor extension  */
     dbuf_u16(&g_db, 100);
-    dbuf_str(&g_db, "microsoft.com: 1.0; android.com: 1.0;");
+    /* "microsoft/WindowsPhone" is for OpenMTP (kalam / go-mtpfs): a device
+     * with no interface string (see usb_transport.c) is only accepted if its
+     * extensions contain exactly that token. Other hosts ignore unknown ones. */
+    dbuf_str(&g_db, "microsoft.com: 1.0; android.com: 1.0; microsoft/WindowsPhone: 1.0;");
     dbuf_u16(&g_db, 0);                            /* functional mode       */
     dbuf_arr16(&g_db, k_ops, COUNT(k_ops));
     dbuf_arr16(&g_db, NULL, 0);                    /* events                */
